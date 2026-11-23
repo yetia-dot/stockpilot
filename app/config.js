@@ -1,0 +1,9 @@
+// StockPilot settings. Fill these in from Supabase:
+// Project Settings > API > "Project URL" and the "anon public" key.
+// The anon key is meant to be public; the database rules (RLS) protect the data.
+// NEVER put the "service_role" key in this file.
+window.STOCKPILOT_CONFIG = {
+  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
+  SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY",
+  CURRENCY: "ETB"
+};

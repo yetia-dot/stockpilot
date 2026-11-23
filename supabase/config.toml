@@ -1,0 +1,9 @@
+# Minimal Supabase CLI config for StockPilot.
+# Only the Edge Function needs deploying; the schema is applied by pasting
+# database/schema.sql into the SQL Editor (see DEPLOYMENT.md).
+project_id = "stockpilot"
+
+[functions.invite-employee]
+# The function checks the caller's JWT itself and requires is_owner, so the
+# gateway's own JWT check stays ON (the default). Do not set this to false.
+verify_jwt = true

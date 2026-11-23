@@ -1,0 +1,41 @@
+# Netlify deployment for StockPilot.
+# There is no build step: the app is plain HTML/CSS/JS, so Netlify just
+# publishes the app/ folder as-is.
+
+[build]
+  publish = "app"
+  command = ""
+
+# Single-page behaviour is NOT wanted here: the app is one real file and the
+# service worker handles offline navigation. No redirects are needed.
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Only same-origin code may run: every library is bundled in app/vendor,
+    # so no CDN needs to be allowed. If you ever add one, add it here too.
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://*.supabase.co wss://*.supabase.co; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"
+    Permissions-Policy = "geolocation=(), microphone=(), payment=(), camera=(self)"
+
+# The service worker must never be served stale, or devices get stuck on an
+# old version of the app.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Service-Worker-Allowed = "/"
+
+# config.js holds the project URL and the public anon key. Keep it fresh so a
+# project change reaches devices on the next load.
+[[headers]]
+  for = "/config.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

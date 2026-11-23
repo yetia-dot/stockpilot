@@ -1,0 +1,219 @@
+:root {
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --text: #14181f;
+  --muted: #5d6675;
+  --line: #dde2ea;
+  --brand: #1d4ed8;
+  --brand-text: #ffffff;
+  --good: #15803d;
+  --warn: #b45309;
+  --bad: #b91c1c;
+  --warn-bg: #fef3c7;
+  --bad-bg: #fee2e2;
+  --good-bg: #dcfce7;
+  --radius: 12px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1218;
+    --surface: #181d26;
+    --text: #e8ecf3;
+    --muted: #9aa4b5;
+    --line: #2a3140;
+    --brand: #4f7df3;
+    --good: #4ade80;
+    --warn: #fbbf24;
+    --bad: #f87171;
+    --warn-bg: #3a2c0b;
+    --bad-bg: #3b1515;
+    --good-bg: #12301c;
+  }
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.muted { color: var(--muted); }
+.hidden { display: none !important; }
+
+/* Layout */
+.shell { display: flex; flex-direction: column; height: 100%; max-width: 900px; margin: 0 auto; }
+.top {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; font-size: 18px; flex: 1; }
+.status { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: var(--good-bg); color: var(--good); }
+.status.off { background: var(--warn-bg); color: var(--warn); }
+main { flex: 1; overflow-y: auto; padding: 12px 14px 90px; }
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0;
+  display: flex; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.tabs button {
+  flex: 1; padding: 14px 8px; border: 0; background: none; color: var(--muted); font-weight: 600;
+}
+.tabs button.active { color: var(--brand); box-shadow: inset 0 -3px 0 var(--brand); }
+
+/* Buttons and fields */
+.btn {
+  border: 1px solid var(--line); background: var(--surface); padding: 10px 16px;
+  border-radius: 10px; font-weight: 600;
+}
+.btn.primary { background: var(--brand); border-color: var(--brand); color: var(--brand-text); }
+.btn.danger { color: var(--bad); }
+.btn.big { padding: 18px; font-size: 18px; width: 100%; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.link { background: none; border: 0; color: var(--brand); padding: 6px; font-weight: 600; }
+
+label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 4px; }
+input, select, textarea {
+  width: 100%; padding: 11px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface);
+}
+input:disabled { opacity: .8; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Toolbar and list */
+.toolbar { display: flex; gap: 8px; margin-bottom: 10px; }
+.toolbar input { flex: 1; }
+.banner { background: var(--warn-bg); color: var(--warn); padding: 8px 12px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.row {
+  display: flex; gap: 10px; justify-content: space-between; align-items: center; text-align: left;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; width: 100%;
+}
+.row .pn { font-weight: 700; }
+.row .right { text-align: right; white-space: nowrap; }
+.badge { display: inline-block; min-width: 38px; text-align: center; padding: 2px 9px; border-radius: 999px; font-weight: 700; background: var(--good-bg); color: var(--good); }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }
+.badge.bad { background: var(--bad-bg); color: var(--bad); }
+.empty { text-align: center; color: var(--muted); padding: 40px 10px; }
+
+/* Cards, auth screens */
+.center { min-height: 100%; display: flex; align-items: center; justify-content: center; padding: 20px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; width: 100%; max-width: 380px; }
+.card h1 { margin: 0 0 4px; font-size: 22px; }
+.card .btn { width: 100%; margin-top: 16px; }
+.error { color: var(--bad); font-size: 14px; margin-top: 10px; min-height: 1em; }
+
+/* Dialogs */
+dialog {
+  border: 0; border-radius: 16px; padding: 0; width: min(560px, 94vw); max-height: 92vh;
+  background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.35);
+}
+dialog::backdrop { background: rgba(0,0,0,.5); }
+.dlg-body { padding: 18px; overflow-y: auto; max-height: 92vh; }
+.dlg-body h2 { margin: 0 0 4px; font-size: 20px; }
+.dlg-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+.dlg-actions .btn { flex: 1; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; font-size: 14px; }
+.chip button { border: 0; background: none; color: var(--bad); font-weight: 700; padding: 0 2px; }
+.inline { display: flex; gap: 8px; }
+.inline input { flex: 1; }
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+
+/* Scanner */
+#scanDlg video { width: 100%; max-height: 52vh; background: #000; border-radius: 12px; object-fit: cover; }
+
+/* Toast */
+#toast {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 84px; z-index: 100;
+  background: #111827; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 14px;
+  max-width: 90vw; opacity: 0; pointer-events: none; transition: opacity .2s;
+}
+#toast.show { opacity: 1; }
+#toast.err { background: #991b1b; }
+
+/* Sell / Receive screens and the waiting-to-send queue */
+.picklist { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.line { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; }
+.line-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.line-ctl { display: flex; gap: 12px; align-items: flex-end; margin-top: 8px; flex-wrap: wrap; }
+.line-ctl > div:not(.stepper) { flex: 1; min-width: 120px; }
+.line-ctl label { margin-top: 0; }
+.stepper { display: flex; gap: 6px; align-items: center; }
+.stepper input { width: 70px; text-align: center; }
+.stepper .btn { padding: 9px 14px; }
+.total { margin: 12px 2px 0; font-size: 17px; text-align: right; }
+.warn-text { color: var(--warn); font-size: 13px; margin-top: 6px; }
+.link.queue { background: var(--warn-bg); color: var(--warn); border-radius: 999px; padding: 4px 10px; font-size: 12px; }
+.link.queue.alert { background: var(--bad-bg); color: var(--bad); }
+.line .dlg-actions { margin-top: 8px; }
+
+/* ---------- Reports and Employees ----------
+ * Uses the design tokens declared at the top of this file, so these screens
+ * follow the device's light/dark setting like the rest of the app.
+ */
+
+/* With six tabs the bar scrolls sideways rather than squashing on a phone. */
+.tabs { overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { flex: 0 0 auto; min-width: 84px; white-space: nowrap; }
+
+.subtabs { display: flex; gap: 8px; margin: 0 0 12px; overflow-x: auto; }
+.subtabs button {
+  flex: 0 0 auto; background: none; border: 0; border-bottom: 2px solid transparent;
+  padding: 8px 10px; font: inherit; color: var(--muted); cursor: pointer;
+}
+.subtabs button.active { color: var(--brand); border-bottom-color: var(--brand); font-weight: 600; }
+
+.rep-pick { margin-bottom: 12px; }
+.rep-pick select { width: 100%; }
+.rep-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+.rep-filters > div { flex: 1 1 150px; min-width: 0; }
+.rep-filters > div.grow { flex: 1 1 100%; }
+.rep-filters label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
+.rep-filters input, .rep-filters select { width: 100%; }
+.rep-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.rep-count { margin: 8px 0; }
+
+/* Wide tables scroll inside their own box; the page itself never does. */
+.tablewrap {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
+}
+table.rep {
+  border-collapse: collapse; width: 100%; font-size: 13px;
+  background: var(--surface); color: var(--text);
+}
+table.rep th, table.rep td {
+  padding: 7px 10px; text-align: left;
+  border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+table.rep thead th {
+  position: sticky; top: 0; z-index: 1;
+  background: var(--bg); color: var(--text); font-weight: 600;
+}
+table.rep tfoot th {
+  background: var(--bg); color: var(--text); font-weight: 700;
+  border-top: 2px solid var(--line); border-bottom: 0;
+}
+table.rep .r { text-align: right; font-variant-numeric: tabular-nums; }
+table.rep tbody tr:nth-child(even) { background: var(--bg); }
+
+/* Permission checkboxes in the employee dialog. */
+label.check { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer; }
+label.check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; }
+label.check span { flex: 1 1 auto; }
+label.big-check {
+  margin: 12px 0; padding: 10px; border: 1px solid var(--line);
+  border-radius: var(--radius); background: var(--bg);
+}
+.dlg-body h3 { margin: 18px 0 2px; font-size: 14px; }
+
+/* A non-clickable list row (the employee list). */
+.row.static { cursor: default; text-align: left; }
+.badge.warn { background: var(--warn-bg); color: var(--warn); }

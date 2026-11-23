@@ -1,0 +1,27 @@
+# Dependencies (dev tooling only: the app itself has no build step)
+node_modules/
+
+# Local secrets. NOTHING with a service-role key may ever be committed.
+.env
+.env.*
+!.env.example
+supabase/.env
+supabase/.temp/
+*.key
+*secret*
+service_role*
+
+# Database backups may contain real business data: keep them out of Git.
+backups/
+*.dump
+*.sql.gz
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local-only overrides of app/config.js, if you use one
+app/config.local.js

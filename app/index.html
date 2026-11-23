@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StockPilot Inventory</title>
+  <meta name="theme-color" content="#1d4ed8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+  <dialog id="dlg"></dialog>
+  <dialog id="scanDlg"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- All libraries are bundled in app/vendor, so nothing is fetched from a
+       CDN at runtime and the app works on a device that has never been
+       online except to sign in. Two large ones (the barcode scanner and the
+       Excel writer) are loaded by app.js only when they are first needed;
+       the service worker pre-caches them. -->
+  <script src="lib/format.js"></script>
+  <script src="vendor/supabase.js"></script>
+  <script src="config.js"></script>
+  <script src="reports.js"></script>
+  <script src="admin.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

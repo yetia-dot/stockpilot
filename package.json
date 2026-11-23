@@ -1,0 +1,18 @@
+{
+  "name": "stockpilot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StockPilot inventory PWA - dev tooling only. The app itself has no build step.",
+  "scripts": {
+    "test": "node tests/run.js",
+    "check:sql": "node tests/check-sql.js",
+    "check:js": "node --check app/app.js && node --check app/reports.js && node --check app/admin.js && node --check app/lib/format.js && node --check app/sw.js && node --check app/config.js",
+    "serve": "node tests/serve.js"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.45.4",
+    "@zxing/library": "^0.21.3",
+    "libpg-query": "^16.2.0",
+    "xlsx": "^0.18.5"
+  }
+}
