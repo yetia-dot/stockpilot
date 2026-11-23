@@ -186,5 +186,16 @@ proves it is written and waiting — but written is not the same as proven.
 | `README.md`, `DEVELOPER_NOTES.md` | Rewritten |
 | `DEPLOYMENT.md`, `ADMIN_GUIDE.md`, `EMPLOYEE_GUIDE.md`, `BACKUP_AND_RECOVERY.md`, `TEST_REPORT.md`, `PROJECT_STATUS.md` | New |
 
-A git repository was initialised in the project folder, but **nothing has
-been committed** — that is left to you (Step 6 of DEPLOYMENT.md).
+All of the above is committed to a local git repository on `main`
+(initial commit, 42 files). **There is no remote and nothing has been
+pushed** — GitHub is deliberately deferred. When you are ready:
+
+```bash
+git remote add origin https://github.com/yetia-dot/stockpilot.git
+git push -u origin main
+```
+
+Until then the only copy of this work is on this computer. GitHub is not
+required for any other step: Netlify Drop (Option A in DEPLOYMENT.md step 6)
+deploys the `app` folder without it, and the Supabase work does not involve
+Git at all.
