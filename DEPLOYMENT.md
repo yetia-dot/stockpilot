@@ -46,6 +46,37 @@ at the end.
 This creates every table, the security rules, the audit log, and the
 functions that record sales and run reports.
 
+4. **Check it landed.** New query > paste all of
+   `database/tests/verify_install.sql` > Run. It only reads the catalogue -
+   it creates and changes nothing - and every one of its 16 rows must say
+   **PASS**. "Success" from step 3 only means no statement errored; this
+   confirms the tables, policies, triggers, grants and functions are all
+   actually there.
+
+   Row 6 is the one to look at hardest: the trigger on `auth.users`. Without
+   it, signing in creates no profile and the first account never becomes the
+   owner.
+
+### If step 3 failed partway through
+
+PostgreSQL runs a pasted script as one transaction, so a failure normally
+leaves **nothing** behind and you can just fix the error and run the whole
+file again.
+
+If `verify_install.sql` shows a half-built schema and there is **no real
+data yet**, start clean:
+
+```sql
+-- DESTROYS EVERYTHING in the public schema. Only on a fresh project,
+-- before any real stock or sales exist.
+drop schema public cascade;
+create schema public;
+grant usage on schema public to anon, authenticated, service_role;
+drop trigger if exists on_auth_user_created on auth.users;
+```
+
+Then run `schema.sql` again. Never run this on a database with data in it.
+
 ## Step 3 — Close the open door
 
 **This matters.** By default anyone who finds your project URL could create
