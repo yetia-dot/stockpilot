@@ -1248,7 +1248,11 @@ $$;
 -- ---------------------------------------------------------------------
 -- 9. Function privileges
 -- ---------------------------------------------------------------------
-revoke execute on all functions in schema public from public, anon;
+-- Supabase's default privileges grant EXECUTE on new public functions
+-- directly to anon AND authenticated, so both must be revoked here - not
+-- just `public` - or the internal helpers stay callable. (See migration
+-- 0002, which fixed exactly that omission on the first deployment.)
+revoke execute on all functions in schema public from public, anon, authenticated;
 
 grant execute on function
   public.has_perm(text),
