@@ -266,7 +266,7 @@
     await store.del('catalog'); await store.del('profile');   // unsent records are kept
     Object.assign(state, {
       session: null, profile: null, offlineOnly: false,
-      products: [], barcodes: [], employees: [], needsPassword: false
+      products: [], barcodes: [], employees: [], needsPassword: false, lastVoucher: null
     });
     state.costs = new Map();
     // Reports and the employee list are held in module memory. Clear them:
@@ -916,10 +916,88 @@
   // Every sale / receipt / stock adjustment is written to the device FIRST, with
   // IDs generated here. Sending is then retried until the server confirms. The
   // server treats a repeated ID as "already done", so retries never double-count.
+/* ---------- Cash sales voucher (A4 print) ---------- */
+  // Print-only: the server and the outbox payload are untouched. Set your
+  // details with SHOP_INFO in config.js (window.STOCKPILOT_CONFIG.SHOP_INFO).
+  const SHOP_INFO = Object.assign(
+    { name: 'YOUR COMPANY NAME', tin: '0000000000', tel: '', store: 'Main', unit: 'PCS', watermark: true },
+    cfg.SHOP_INFO);
+  const n2 = v => Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const p2 = n => (n < 10 ? '0' : '') + n;
 
+  function numWords(n) {
+    const a = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve',
+      'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen'];
+    const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    const h = x => (x >= 100 ? a[Math.floor(x / 100)] + ' Hundred' + (x % 100 ? ' ' : '') : '') +
+      (x % 100 < 20 ? a[x % 100] : b[Math.floor((x % 100) / 10)] + (x % 10 ? ' ' + a[x % 10] : ''));
+    if (!n) return 'Zero';
+    const out = [];
+    [[1e9, 'Billion'], [1e6, 'Million'], [1e3, 'Thousand'], [1, '']].forEach(([d, w]) => {
+      const q = Math.floor(n / d); n %= d;
+      if (q) out.push((h(q) + ' ' + w).trim());
+    });
+    return out.join(' ');
+  }
+
+  // Per-device running number: CSV-00001-26. Use op.id instead if you need it unique across devices.
+  function nextVoucherNo(fallback) {
+    try {
+      const k = 'stockpilot_voucher_seq', n = (Number(localStorage.getItem(k)) || 0) + 1;
+      localStorage.setItem(k, String(n));
+      return 'CSV-' + String(n).padStart(5, '0') + '-' + String(new Date().getFullYear()).slice(2);
+    } catch { return 'CSV-' + String(fallback).slice(0, 8).toUpperCase(); }
+  }
+
+  function buildVoucher(t, items, op) {
+    const lines = items.map(i => {
+      const p = state.byId.get(i.product_id) || {};
+      return { code: p.part_number || '', name: p.name || '', qty: i.quantity, price: i.unit_price,
+        total: Math.round(i.quantity * i.unit_price * 100) / 100 };
+    });
+    const sub = Math.round(lines.reduce((a, l) => a + l.total * 100, 0)) / 100;
+    const vat = t.vat ? Math.round(sub * 15) / 100 : 0;
+    return { no: nextVoucherNo(op.id), at: new Date(op.occurredAt), by: op.userName, lines, sub, vat,
+      grand: Math.round((sub + vat) * 100) / 100, to: t.customer, tin: t.tin, address: t.address,
+      ref: t.ref, job: t.job, store: t.store || SHOP_INFO.store };
+  }
+
+  function printVoucher() {
+    const v = state.lastVoucher;
+    if (!v) return toast('No sale to print yet', true);
+    const d = v.at, ymd = `${p2(d.getDate())}-${p2(d.getMonth() + 1)}-${d.getFullYear()}`;
+    const cents = Math.round(v.grand * 100);
+    const words = `${numWords(Math.floor(cents / 100))} birr and ${numWords(cents % 100)} Cents Only`;
+    const row = (k, val) => `<div><span>${k}</span>: ${esc(val)}</div>`;
+    $('#print-voucher').innerHTML = `<div class="pv-page">
+      ${SHOP_INFO.watermark ? '<div class="pv-wm">Attachment</div>' : ''}
+      <div class="pv-head">
+        <div><b>${esc(SHOP_INFO.name)}</b><br>TIN : ${esc(SHOP_INFO.tin)}</div>
+        <div class="pv-title">Cash sales voucher
+          <div class="pv-box"><b>${esc(SHOP_INFO.name)}</b><br>Tel: ${esc(SHOP_INFO.tel)}</div></div>
+      </div>
+      <div class="pv-meta">
+        <div class="pv-box">${row('To', v.to)}${row('TIN No', v.tin)}${row('Address', v.address)}${row('Ref.', v.ref)}</div>
+        <div class="pv-box">${row('Voucher No', v.no)}${row('Date', ymd + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()))}${row('Job', v.job)}${row('Store', v.store)}</div>
+      </div>
+      <table class="pv-items"><thead><tr><th>SN</th><th>Code</th><th>Description</th><th>Qty</th><th>Unit</th><th>Unit Amount</th><th>Total</th></tr></thead>
+        <tbody>${v.lines.map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.code)}</td><td>${esc(l.name)}</td>
+          <td class="r">${n2(l.qty)}</td><td>${esc(SHOP_INFO.unit)}</td><td class="r">${n2(l.price)}</td><td class="r">${n2(l.total)}</td></tr>`).join('')}</tbody></table>
+      <div class="pv-sum">
+        <div><div>Payment Method: Cash (${n2(v.grand)})</div><div>${esc(words)}</div></div>
+        <table class="pv-tot"><tr><td>Sub Total</td><td class="r">${n2(v.sub)}</td></tr>
+          <tr><td>VAT (15%)</td><td class="r">${n2(v.vat)}</td></tr>
+          <tr><td><b>Grand Total</b></td><td class="r"><b>${n2(v.grand)}</b></td></tr></table>
+      </div>
+      <div class="pv-sign">By ${esc(v.by)} On ${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()}
+        <div><span>Prepare</span><span>Void</span></div></div>
+      <div class="pv-foot">INVALID WITHOUT FISCAL OR REFUND RECEIPT ATTACHED<br>Page 1</div>
+    </div>`;
+    window.print();
+  }
   function freshTrade(kind) {
     return kind === 'sale'
-      ? { lines: [], customer: '', note: '' }
+      ? { lines: [], customer: '', note: '', tin: '', address: '', ref: '', job: '', store: '', vat: false, printAfter: true }
       : { lines: [], supplier: '', reference: '', note: '' };
   }
 
@@ -1137,6 +1215,7 @@
     const t = state.trade[kind];
     $('#main').innerHTML = `
       ${state.offlineData ? '<div class="banner">Offline: stock numbers are from this device and may be out of date. Records are saved here and sent later.</div>' : ''}
+      ${isSale && state.lastVoucher ? '<div class="banner">Last sale recorded. <button type="button" class="btn" id="pvBtn">Print Voucher</button></div>' : ''}
       <div class="toolbar">
         <input id="pick" placeholder="Search or type a part number to add" autocomplete="off">
         <button class="btn" id="pickScan">Scan</button>
@@ -1146,6 +1225,13 @@
       <div class="total" id="ttotal"></div>
       ${isSale
         ? `<label>Customer (optional)</label><input data-t="customer" value="${esc(t.customer)}">
+           <label>Customer TIN (optional)</label><input data-t="tin" value="${esc(t.tin)}">
+           <label>Address (optional)</label><input data-t="address" value="${esc(t.address)}">
+           <label>Ref. FS No. / MRC No. (optional)</label><input data-t="ref" value="${esc(t.ref)}">
+           <label>Job (optional)</label><input data-t="job" value="${esc(t.job)}">
+           <label>Store (optional)</label><input data-t="store" value="${esc(t.store)}" placeholder="${esc(SHOP_INFO.store)}">
+           <label class="chk"><input type="checkbox" data-tc="vat" ${t.vat ? 'checked' : ''}> Add 15% VAT on the voucher</label>
+           <label class="chk"><input type="checkbox" data-tc="printAfter" ${t.printAfter ? 'checked' : ''}> Print voucher after recording</label>
            <label>Note (optional)</label><input data-t="note" value="${esc(t.note)}">`
         : `<label>Supplier (optional)</label><input data-t="supplier" value="${esc(t.supplier)}">
            <label>Supplier invoice no. (optional)</label><input data-t="reference" value="${esc(t.reference)}">
@@ -1155,6 +1241,10 @@
     $('#main').querySelectorAll('input[data-t]').forEach(inp => {
       inp.addEventListener('input', () => { t[inp.dataset.t] = inp.value; });
     });
+    $('#main').querySelectorAll('input[data-tc]').forEach(inp => {
+      inp.addEventListener('change', () => { t[inp.dataset.tc] = inp.checked; });
+    });
+    const pvBtn = $('#pvBtn'); if (pvBtn) pvBtn.onclick = printVoucher;
 
     const pick = $('#pick');
     const clearPick = () => { pick.value = ''; $('#picks').innerHTML = ''; };
@@ -1312,7 +1402,9 @@
       const payload = isSale
         ? { items, customer: blankToNull(t.customer), note: blankToNull(t.note) }
         : { items, supplier: blankToNull(t.supplier), reference: blankToNull(t.reference), note: blankToNull(t.note) };
-      await enqueue(newOp(isSale ? 'sale' : 'receipt', payload));
+      const op = newOp(isSale ? 'sale' : 'receipt', payload);
+      await enqueue(op);
+      if (isSale) state.lastVoucher = buildVoucher(t, items, op);   // print-only; never sent to the server
     } catch (e) {
       btn.disabled = false;
       return toast(e.message, true);
@@ -1320,9 +1412,10 @@
     state.trade[kind] = freshTrade(kind);
     toast(isOnline() ? (isSale ? 'Sale recorded' : 'Stock recorded') : 'Saved on this device. It will be sent when you are online.');
     renderTrade(kind);
-await syncOutbox();
-const bad = state.outbox.find(o => o.status === 'failed' && o.userId === state.profile.id);
-if (bad) toast('NOT saved on server: ' + bad.error, true);
+    await syncOutbox();
+    const bad = state.outbox.find(o => o.status === 'failed' && o.userId === state.profile.id);
+    if (bad) toast('NOT saved on server: ' + bad.error, true);
+    if (isSale && t.printAfter) printVoucher();
   }
 
   /* ---------- start up ---------- */

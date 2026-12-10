@@ -217,3 +217,35 @@ label.big-check {
 /* A non-clickable list row (the employee list). */
 .row.static { cursor: default; text-align: left; }
 .badge.warn { background: var(--warn-bg); color: var(--warn); }
+
+/* ---------- Cash sales voucher (A4) ---------- */
+.chk { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.chk input { width: auto; }
+#print-voucher { display: none; }
+@media print {
+  @page { size: A4 portrait; margin: 12mm; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body > *:not(#print-voucher) { display: none !important; }
+  #print-voucher { display: block; font: 11pt/1.35 Arial, Helvetica, sans-serif; color: #000; }
+  .pv-page { position: relative; min-height: 268mm; padding-bottom: 20mm; }
+  .pv-page > * { position: relative; z-index: 1; }
+  .pv-wm { position: absolute !important; z-index: 0 !important; top: 38%; left: 0; width: 100%; text-align: center;
+    transform: rotate(-35deg); font-size: 96pt; font-weight: 700; color: rgba(0, 0, 0, .08); pointer-events: none; }
+  .pv-head, .pv-meta, .pv-sum { display: flex; justify-content: space-between; gap: 8mm; align-items: flex-start; }
+  .pv-title { text-align: right; font-size: 15pt; font-weight: 700; }
+  .pv-title .pv-box { font-size: 11pt; font-weight: 400; text-align: left; margin-top: 2mm; min-width: 70mm; }
+  .pv-box { border: 1px solid #000; padding: 2mm 3mm; }
+  .pv-meta { margin: 6mm 0; }
+  .pv-meta .pv-box { flex: 1; }
+  .pv-box span { display: inline-block; min-width: 24mm; }
+  .pv-items { width: 100%; border-collapse: collapse; }
+  .pv-items th, .pv-items td { border: 1px solid #000; padding: 1.5mm 2mm; text-align: left; }
+  .pv-items .r, .pv-tot .r { text-align: right; }
+  .pv-sum { margin-top: 5mm; }
+  .pv-tot { border-collapse: collapse; min-width: 70mm; }
+  .pv-tot td { border: 1px solid #000; padding: 1.5mm 3mm; }
+  .pv-sign { margin-top: 14mm; }
+  .pv-sign div { display: flex; gap: 40mm; margin-top: 10mm; }
+  .pv-sign span { border-top: 1px solid #000; padding-top: 1mm; min-width: 40mm; text-align: center; }
+  .pv-foot { position: absolute; bottom: 0; left: 0; right: 0; text-align: center; font-size: 9pt; font-weight: 700; }
+}
