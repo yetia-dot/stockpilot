@@ -1320,7 +1320,9 @@
     state.trade[kind] = freshTrade(kind);
     toast(isOnline() ? (isSale ? 'Sale recorded' : 'Stock recorded') : 'Saved on this device. It will be sent when you are online.');
     renderTrade(kind);
-    syncOutbox();
+await syncOutbox();
+const bad = state.outbox.find(o => o.status === 'failed' && o.userId === state.profile.id);
+if (bad) toast('NOT saved on server: ' + bad.error, true);
   }
 
   /* ---------- start up ---------- */
@@ -1356,9 +1358,29 @@
       state.needsPassword = true;
       state.inviteFlow = linkType[1] !== 'recovery';
     }
-    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY,
-      { auth: { persistSession: true, autoRefreshToken: true } });
-
+    sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    lock: async (name, acquireTimeout, fn) => {
+      if (typeof navigator !== 'undefined' && navigator.locks) {
+        try {
+          return await navigator.locks.request(
+            name,
+            { mode: 'exclusive', ifAvailable: true },
+            async (lock) => {
+              if (!lock) return await fn();
+              return await fn();
+            }
+          );
+        } catch {
+          return await fn();
+        }
+      }
+      return await fn();
+    },
+  },
+});
     sb.auth.onAuthStateChange(event => {
       if (event === 'SIGNED_OUT' && state.session) {
         state.session = null;
