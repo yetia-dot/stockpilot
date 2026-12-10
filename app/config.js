@@ -3,7 +3,7 @@
 // The anon key is meant to be public; the database rules (RLS) protect the data.
 // NEVER put the "service_role" key in this file.
 window.STOCKPILOT_CONFIG = {
-  SUPABASE_URL: "https://YOUR-PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR-ANON-PUBLIC-KEY",
+  SUPABASE_URL: "https://vvasljzmveimnnkfvogr.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_7ZDyoc7UEgCTFnta-Nw8UA_goBaaCdT",
   CURRENCY: "ETB"
 };
